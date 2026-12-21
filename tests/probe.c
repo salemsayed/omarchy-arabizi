@@ -62,6 +62,11 @@ static void number_tests(FcitxGClient* c) {
         press(c, XKB_KEY_KP_Enter, 104, mod);
         expect("keypad decimal and arithmetic", "12.50+3");
     }
+    compose(c, "ma2oltelosh masme3thomsh wmashofthash ");
+    expect("negated verbs retain the recipient, object and conjunction",
+           "مقلتلوش مسمعتهمش ومشفتهاش ");
+    compose(c, "matsh ma2oltsh ");
+    expect("unrelated and bare negatives retain their spellings", "ماتش مقلتش ");
     compose(c, "abc123 v1 USB3 12:30 ");
     expect("preserve identifiers and numbers", "abc123 v1 USB3 12:30 ");
     compose(c, "2oleely");
@@ -154,10 +159,11 @@ int main(void) {
     int64_t n = 0;
     t = g_get_monotonic_time();
     gboolean compare = getenv("ARABIZI_COMPARE") != NULL;
+    gboolean timing = compare && getenv("ARABIZI_TIMING");
     while (fgets(line, sizeof(line), stdin)) {
         line[strcspn(line, "\t\n")] = 0;
         printf("%s", line);
-        for (int mode = 0; mode < (compare ? 3 : 1); ++mode) {
+        for (int mode = 0; mode < (compare && !timing ? 3 : 1); ++mode) {
             fcitx_g_client_reset(c);
             g_string_truncate(output, 0);
             for (const char* p = line; *p; ++p) {
@@ -171,7 +177,11 @@ int main(void) {
                         code = keypad_codes[*p - '0'];
                     }
                 }
-                if (!key(c, sym, code, mod, FALSE))
+                gint64 start = timing ? g_get_monotonic_time() : 0;
+                int handled = key(c, sym, code, mod, FALSE);
+                if (timing)
+                    fprintf(stderr, "us=%" G_GINT64_FORMAT "\n", g_get_monotonic_time() - start);
+                if (!handled)
                     g_string_append_c(output, *p);
                 key(c, sym, code, mod, TRUE);
                 n++;

@@ -1,0 +1,63 @@
+# group, normal input, accepted complete messages separated by |
+negative	ana ma2oltelhash	أنا مقلتلهاش|أنا ماقلتلهاش|أنا مقولتلهاش
+negative	ma2oltelhomsh 7aga	مقلتلهمش حاجة|ماقلتلهمش حاجة|مقولتلهمش حاجة
+negative	ma2oltelosh keda	مقلتلوش كده|ماقلتلوش كده|مقولتلوش كده
+negative	ana mashoftosh	أنا مشفتوش|أنا ماشفتوش
+negative	mashofthomsh embare7	مشفتهمش إمبارح|ماشفتهمش إمبارح
+negative	mashofthash ya basha	مشفتهاش يا باشا|ماشفتهاش يا باشا
+negative	ana mafhemthash	أنا مفهمتهاش|أنا مافهمتهاش
+negative	mafhemthomsh lesa	مفهمتهمش لسه|مافهمتهمش لسه
+negative	mafhemtaksh	مفهمتكش|مافهمتكش
+negative	ana masme3tosh	أنا مسمعتوش|أنا ماسمعتوش
+negative	masme3thash kwayes	مسمعتهاش كويس|ماسمعتهاش كويس
+negative	masme3thomsh	مسمعتهمش|ماسمعتهمش
+negative	ana magebthash	أنا مجبتهاش|أنا ماجبتهاش
+negative	magebtelhomsh 7aga	مجبتلهمش حاجة|ماجبتلهمش حاجة
+negative	magebtelosh	مجبتلوش|ماجبتلوش
+negative	makatabtelhash lesa	مكتبتلهاش لسه|ماكتبتلهاش لسه
+negative	makatabtosh	مكتبتوش|ماكتبتوش
+negative	makatabthomsh	مكتبتهمش|ماكتبتهمش
+negative	maba3atelhomsh 7aga	مبعتلهمش حاجة|مابعتلهمش حاجة
+negative	maba3athash lesa	مبعتهاش لسه|مابعتهاش لسه
+negative	ana masa2althash	أنا مسألتهاش|أنا ماسألتهاش
+negative	masa2altosh leh	مسألتوش ليه|ماسألتوش ليه
+negative	ana ma3melthash	أنا معملتهاش|أنا ماعملتهاش
+negative	maro7telhomsh	مرحتلهمش|مارحتلهمش
+control	ana msh 3aref	أنا مش عارف
+control	mafeesh ay moshkela	مفيش أي مشكلة
+control	malesh da3wa	مليش دعوة
+control	ma3lesh ya 7abibi	معلش يا حبيبي
+control	da matsh	ده ماتش
+control	ma3andish wa2t	معنديش وقت
+control	matet2a5arsh 3alaya	متتأخرش عليا|متتأخرش عليّ
+control	ma2oltsh keda	مقلتش كده
+control	ma2alsh 7aga	مقالش حاجة
+control	magash leh	مجاش ليه
+control	mafish 7aga	مفيش حاجة
+control	salam ya basha!	سلام يا باشا!
+positive	2olt keda	قلت كده
+positive	shoft 7aga	شفت حاجة
+positive	fhemt ya basha	فهمت يا باشا
+positive	sme3t eh	سمعت إيه
+positive	gebt el file	جبت الfile
+positive	eb3atlo bokra	ابعتله بكرة
+positive	ro7t fein	رحت فين
+positive	saba7 el 5eir	صباح الخير
+mixed	3andy meeting bokra	عندي meeting بكرة
+mixed	3andy standup bokra	عندي standup بكرة
+mixed	eb3atlo foo.py	ابعتله foo.py
+mixed	eb3atlo data.csv	ابعتله data.csv
+mixed	esmo 3ali	اسمه علي
+mixed	el sot 3ali	الصوت عالي
+new-verbs	ana mafata7thash	أنا مفتحتهاش|أنا مافتحتهاش
+new-verbs	mafata7tosh lesa	مفتحتوش لسه|مافتحتوش لسه
+new-verbs	madafa3thash	مدفعتهاش|مادفعتهاش
+new-verbs	madafa3telhomsh	مدفعتلهمش|مادفعتلهمش
+new-verbs	mala3bthash	ملعبتهاش|مالعبتهاش
+new-verbs	male3btoosh	ملعبتوش|مالعبتوش
+new-verbs	makhalasthash	مخلصتهاش|ماخلصتهاش
+new-verbs	ma5alastosh	مخلصتوش|ماخلصتوش
+new-verbs	magarabthash	مجربتهاش|ماجربتهاش
+new-verbs	ma7agezthash	محجزتهاش|ماحجزتهاش
+new-verbs	matalabthomsh	مطلبتهمش|ماطلبتهمش
+new-verbs	mamsa7thash	ممسحتهاش|مامسحتهاش
