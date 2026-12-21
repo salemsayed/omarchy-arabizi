@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -85,33 +86,56 @@ def verify():
 
 def stage(target):
     target.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as directory:
+        tmp = Path(directory)
         subprocess.run(
-            ["python3", "-I", HERE / "vocab.py", CACHE / "vocab.json", Path(tmp) / "vocab.inc"],
+            ["python3", "-I", HERE / "vocab.py", CACHE / "vocab.json", tmp / "vocab.inc"],
             check=True,
         )
+        compiler = [
+            "c++",
+            "-std=c++20",
+            "-O3",
+            "-Wall",
+            "-Wextra",
+            "-I",
+            CACHE,
+            "-I",
+            tmp,
+            HERE / "egyptian.cpp",
+            "-L",
+            CACHE,
+            "-Wl,-rpath,$ORIGIN",
+            "-l:libonnxruntime.so.1",
+        ]
+        # The temporary generator needs the same pinned model and runtime as the worker.
+        (tmp / "libonnxruntime.so.1").symlink_to(CACHE / "libonnxruntime.so.1")
+        (tmp / "egyptian.onnx").symlink_to(CACHE / "tctc_int8.onnx")
+        generator = tmp / "generate-prefixes"
         subprocess.run(
             [
-                "c++",
-                "-std=c++20",
-                "-O3",
-                "-Wall",
-                "-Wextra",
+                *compiler,
+                "-DARABIZI_BUILD_PREFIXES",
                 "-I",
-                CACHE,
-                "-I",
-                tmp,
-                HERE / "egyptian.cpp",
-                "-L",
-                CACHE,
-                "-Wl,-rpath,$ORIGIN",
-                "-l:libonnxruntime.so.1",
+                ROOT / "src",
+                ROOT / "src/core/digits.cpp",
                 "-o",
-                Path(tmp) / "arabizi-ctc",
+                generator,
             ],
             check=True,
         )
-        shutil.copy2(Path(tmp) / "arabizi-ctc", target / "arabizi-ctc")
+        keys = set()
+        for source in (ROOT / "data/arabizi.tsv", ROOT / "data/egyptian.tsv"):
+            for line in source.read_text().splitlines():
+                key, sep, _ = line.partition("\t")
+                if sep and re.fullmatch("[a-z2-9']{5,64}", key):
+                    keys.add(key)
+        with (tmp / "prefixes.inc").open("w") as output:
+            subprocess.run(
+                [generator], input="\n".join(sorted(keys)), text=True, stdout=output, check=True
+            )
+        subprocess.run([*compiler, "-o", tmp / "arabizi-ctc"], check=True)
+        shutil.copy2(tmp / "arabizi-ctc", target / "arabizi-ctc")
     shutil.copyfile(CACHE / "tctc_int8.onnx", target / "egyptian.onnx")
     for name in ("libonnxruntime.so.1", "LICENSE", "ThirdPartyNotices.txt"):
         shutil.copyfile(CACHE / name, target / name)

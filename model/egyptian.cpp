@@ -1,7 +1,15 @@
 // One CPU thread, one word per local packet. No window, application context,
 // file writes, clipboard, network client, persistent caches or input logs.
 #include "onnxruntime_c_api.h"
+#include <algorithm>
 #include <array>
+#include <utility>
+#ifdef ARABIZI_BUILD_PREFIXES
+#include "core/digits.h"
+#include <iomanip>
+#include <iostream>
+#include <set>
+#endif
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
@@ -113,6 +121,44 @@ struct Model {
 };
 } // namespace
 
+#ifdef ARABIZI_BUILD_PREFIXES
+// Build input consists only of the project's public Latin spellings. Use the
+// runtime's digit normalization and the same decoder for every table entry.
+int main() {
+    api = OrtGetApiBase()->GetApi(ORT_API_VERSION);
+    if (!api)
+        return 3;
+    Model model;
+    model.load();
+    std::set<std::string> prefixes;
+    std::string key;
+    while (std::getline(std::cin, key)) {
+        for (size_t n = 4; n < key.size() && n <= 24; ++n) {
+            auto prefix = laren::core::modelSpelling(std::string_view(key).substr(0, n));
+            if (prefix.size() <= 24)
+                prefixes.insert(std::move(prefix));
+        }
+    }
+    for (const auto& prefix : prefixes)
+        std::cout << "{" << std::quoted(prefix) << "," << std::quoted(model.decode(prefix))
+                  << "},\n";
+    return std::cout.good() ? 0 : 1;
+}
+#else
+namespace {
+std::string predict(Model& model, std::string_view key) {
+    static constexpr std::pair<std::string_view, std::string_view> prefixes[] = {
+#include "prefixes.inc"
+    };
+    const auto it =
+        std::lower_bound(std::begin(prefixes), std::end(prefixes), key,
+                         [](const auto& entry, auto word) { return entry.first < word; });
+    if (it != std::end(prefixes) && it->first == key)
+        return std::string(it->second);
+    return model.decode(key);
+}
+} // namespace
+
 int main() {
     int kind = 0;
     socklen_t size = sizeof(kind);
@@ -136,7 +182,7 @@ int main() {
             auto n = recv(0, buf, sizeof(buf), 0);
             if (n <= 0)
                 break;
-            auto result = model.decode(std::string_view(buf, n));
+            auto result = predict(model, std::string_view(buf, n));
             if (result.empty())
                 result = "-";
             if (send(0, result.data(), result.size(), MSG_NOSIGNAL) < 0)
@@ -146,3 +192,4 @@ int main() {
         return 4;
     }
 }
+#endif

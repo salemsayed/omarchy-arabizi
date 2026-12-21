@@ -24,3 +24,5 @@ systemctl --user restart omarchy-fcitx5.service
 For a first install, also run `./setup.py enable`. Future smart builds use `./build.sh --smart` offline. To return to the light profile, run `./build.sh`, `./setup.py install` and restart Fcitx. This removes the managed model files from the installed profile. Cached downloads remain in `build/model-cache/` until you remove that build directory.
 
 [prepare.py](prepare.py) pins every file and verifies SHA-256 before use. The helper runs on one CPU thread. It receives one normalized Latin word at a time over a local socket, uses greedy CTC decoding and exits after five minutes of inactivity. Fcitx keeps the light ranking if the helper is unavailable, still loading, late or invalid. See [the implementation and measurements](../docs/architecture.md).
+
+The Smart build runs the verified model on prefixes of the two shipped Latin spelling lists and compiles the answers into the local worker. A matching prefix uses that answer immediately. Other inputs go through the same model on demand. The table is fixed at build time and uses only the two public lists. Keep the generated worker local with the model assets.
