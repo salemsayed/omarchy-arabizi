@@ -253,10 +253,79 @@ std::u32string LarenEngine::preferred(const std::string& normalized) const {
     return {};
 }
 
+// In Egyptian, an object or recipient goes inside the negative circumfix:
+// shoft -> ma-shoft-ha-sh. Validate the analysis against an attested
+// negative verb before promoting a spelling of the longer word.
+std::u32string LarenEngine::negativePast(std::string_view latin) const {
+    if (latin.size() < 7 || latin.size() > 24 || !latin.ends_with("sh"))
+        return {};
+    const bool conjunction = latin.starts_with('w');
+    if (conjunction)
+        latin.remove_prefix(1);
+    if (!latin.starts_with('m'))
+        return {};
+    latin.remove_prefix(latin.starts_with("ma") ? 2 : 1);
+    latin.remove_suffix(2);
+
+    // The final t belongs to the verb (e.g. sme3t). The remaining Latin
+    // letters must match one complete pronoun, including its linking vowel.
+    const auto boundary = latin.rfind('t');
+    if (boundary == latin.npos || boundary < 2)
+        return {};
+    const auto stem = std::string(latin.substr(0, boundary + 1));
+    auto tail = latin.substr(boundary + 1);
+    if (tail.starts_with("el") || tail.starts_with("il") || tail.starts_with("al"))
+        tail.remove_prefix(1);
+    static constexpr std::pair<std::string_view, std::u32string_view> pronouns[] = {
+        {"ha", U"ها"},    {"aha", U"ها"},  {"hom", U"هم"},   {"hum", U"هم"},   {"ohom", U"هم"},
+        {"o", U"و"},      {"oo", U"و"},    {"u", U"و"},      {"ak", U"ك"},     {"ek", U"ك"},
+        {"ni", U"ني"},    {"ny", U"ني"},   {"na", U"نا"},    {"lo", U"لو"},    {"loo", U"لو"},
+        {"lu", U"لو"},    {"lha", U"لها"}, {"laha", U"لها"}, {"lhom", U"لهم"}, {"lehom", U"لهم"},
+        {"lhum", U"لهم"}, {"lna", U"لنا"}, {"lak", U"لك"},   {"lek", U"لك"},   {"li", U"لي"},
+        {"ly", U"لي"}};
+    const auto ending = std::find_if(std::begin(pronouns), std::end(pronouns),
+                                     [tail](const auto& item) { return item.first == tail; });
+    if (ending == std::end(pronouns))
+        return {};
+
+    const auto knownNegative = preferred("ma" + stem + "sh");
+    const auto inflect = [&](const std::u32string& word) -> std::u32string {
+        if (word.size() < 3 || !word.ends_with(U'ت') || word.find(U' ') != word.npos ||
+            !core::matchesDigits(stem, word))
+            return {};
+        auto base = U"م" + word;
+        const auto negative = base + U"ش";
+        if (knownNegative != negative && !dictionary_->lookup(negative)) {
+            auto plain = negative;
+            std::replace(plain.begin(), plain.end(), U'أ', U'ا');
+            if (plain == negative || !dictionary_->lookup(plain))
+                return {};
+        }
+        if (conjunction)
+            base.insert(base.begin(), U'و');
+        base += ending->second;
+        return base + U"ش";
+    };
+    auto known = preferred(stem);
+    if (!known.empty())
+        return inflect(known);
+    // Only use a dictionary candidate with an independently attested negative.
+    for (const auto& candidate : transliterator_.transliterate(stem)) {
+        if (!candidate.exact_match)
+            break;
+        auto result = inflect(candidate.arabic);
+        if (!result.empty())
+            return result;
+    }
+    return {};
+}
+
 std::vector<std::string> LarenEngine::suggest(const std::string& input) const {
     std::vector<std::string> out;
     auto normalized = core::Transliterator::normalize(input);
     auto pin = preferred(normalized);
+    if (pin.empty())
+        pin = negativePast(normalized);
     if (pin == U"=")
         out.push_back(input);
     else if (!pin.empty())

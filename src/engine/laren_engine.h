@@ -55,6 +55,7 @@ class LarenEngine : public fcitx::InputMethodEngineV2 {
     core::EmojiMap emoji_map_;
 
     std::unique_ptr<fcitx::HandlerTableEntry<fcitx::EventHandler>> focusOut_, flagsChanged_;
+    std::u32string negativePast(std::string_view latin) const;
     void loadDictionary();
     void loadEmoji();
     void loadSpellings();

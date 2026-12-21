@@ -13,6 +13,7 @@
 | `2oleely 7aga` | قوليلي حاجة |
 | `eb3atlo` | ابعتله |
 | `eb3atlha` | ابعتلها |
+| `masme3thomsh` | مسمعتهمش |
 | `so2al` | سؤال |
 | `ezayak ya 7abibi?` | إزيك يا حبيبي؟ |
 

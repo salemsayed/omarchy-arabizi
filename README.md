@@ -23,6 +23,7 @@ Type Egyptian Arabic in Linux apps with the Latin letters and numbers you alread
 | `2oleely 7aga` | قوليلي حاجة | Tell me something |
 | `eb3atlo` | ابعتله | Send it to him |
 | `eb3atlha` | ابعتلها | Send it to her |
+| `masme3thomsh` | مسمعتهمش | I didn’t hear them |
 | `so2al` | سؤال | A question |
 | `ezayak ya 7abibi?` | إزيك يا حبيبي؟ | How are you, my dear? |
 
